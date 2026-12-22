@@ -11,7 +11,8 @@ export class X402PaymentHandler {
   }
 
   /**
-   * Parse WWW-Authenticate header from HTTP 402 Payment Required response
+   * Parse WWW-Authenticate header from HTTP 402 Payment Required response.
+   * Throws on empty/malformed headers or missing required challenge fields.
    */
   public parseChallenge(headerValue: string): X402PaymentRequirement {
     if (typeof headerValue !== "string" || headerValue.trim().length === 0) {
@@ -72,7 +73,8 @@ export class X402PaymentHandler {
   }
 
   /**
-   * Verifies receipt authenticity on payee side
+   * Verifies receipt authenticity on payee side.
+   * Returns false for missing/malformed fields instead of throwing.
    */
   public verifyReceipt(receipt: X402Receipt, req: X402PaymentRequirement): boolean {
     if (!receipt || !req) return false;
