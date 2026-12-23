@@ -39,3 +39,27 @@ export interface ExecutionRecord {
   payloadDigest: string;
   receipt?: X402Receipt;
 }
+
+// Compile-time edge-case assertions (erased at runtime).
+type Assert<T extends true> = T;
+type IsExact<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+  ? true
+  : false;
+
+// The x402 scheme must remain a literal, not a widened string.
+export type _SchemeIsLiteral = Assert<IsExact<X402PaymentRequirement["scheme"], "x402">>;
+
+// Network must be restricted to the two supported Kite networks.
+export type _NetworkIsUnion = Assert<
+  IsExact<X402PaymentRequirement["network"], "kite-testnet" | "kite-mainnet">
+>;
+
+// Receipt must stay optional on execution records.
+export type _ReceiptIsOptional = Assert<
+  IsExact<undefined extends ExecutionRecord["receipt"] ? true : false, true>
+>;
+
+// Status must remain the strict three-state union.
+export type _StatusIsUnion = Assert<
+  IsExact<ExecutionRecord["status"], "PENDING" | "VERIFIED" | "FAILED">
+>;
