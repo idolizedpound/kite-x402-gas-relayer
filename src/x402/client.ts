@@ -30,7 +30,7 @@ export class X402PaymentHandler {
       const [key, val] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
       if (key === "payee") result.payee = val;
       if (key === "amount") {
-        if (!val || !/^\d+$/.test(val)) {
+        if (!val || !/^\d+$/.test(val) || BigInt(val) <= 0n) {
           throw new Error(`Invalid x402 challenge: malformed amount "${val}"`);
         }
         result.amount = BigInt(val);
