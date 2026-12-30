@@ -47,7 +47,12 @@ export class X402PaymentHandler {
     };
 
     for (const part of parts) {
-      const [key, val] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+      const [rawKey, rawVal] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+      const key = rawKey;
+      const val = rawVal;
+      if (!key || !val) {
+        throw new Error(`Invalid x402 challenge: malformed field "${part}"`);
+      }
       if (key === "payee") result.payee = val;
       if (key === "amount") {
         if (!val || !/^\d+$/.test(val) || BigInt(val) <= 0n) {
@@ -58,6 +63,9 @@ export class X402PaymentHandler {
       if (key === "token") result.tokenAddress = val;
       if (key === "nonce") result.nonce = val;
       if (key === "expiry") {
+        if (!/^\d+$/.test(val)) {
+          throw new Error(`Invalid x402 challenge: malformed expiry "${val}"`);
+        }
         const parsedExpiry = parseInt(val, 10);
         if (!Number.isFinite(parsedExpiry)) {
           throw new Error(`Invalid x402 challenge: malformed expiry "${val}"`);
