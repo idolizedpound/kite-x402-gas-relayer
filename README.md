@@ -81,6 +81,18 @@ const result = engine.processOperation({
 console.log("Execution Digest:", result.payloadDigest);
 ```
 
+### 🛡️ Input Validation & Error Handling
+
+Configuration values are validated at the boundary before the engine is initialized, so misconfiguration surfaces immediately with a descriptive error instead of failing mid-operation:
+
+* `agentId` must be a non-empty, trimmed string.
+* `accountAddress` must be a well-formed `0x`-prefixed address.
+* `rpcEndpoint` must be a valid `http(s)` URL.
+* `settlementThreshold` must be a non-negative `bigint`.
+* `timeoutMs` must be a finite, positive number.
+
+Invalid inputs are rejected without mutating engine state, and the same checks are applied to operation payloads passed to `processOperation`.
+
 ---
 
 ## 🧪 Testing
